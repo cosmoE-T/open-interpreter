@@ -34,6 +34,14 @@ Open Interpreter is a single Python product (CLI `interpreter`/`i`, a Python lib
   return `200`.
 - Without an API key you can point at any OpenAI-compatible endpoint:
   `interpreter --model openai/<name> --api_base <url> --api_key <key> -y`.
+- Local models via Ollama (install it in the VM, then `ollama serve` + `ollama pull <model>`):
+  `interpreter --model ollama/<model> --api_base http://127.0.0.1:11434 -y --no-llm_supports_functions`.
+  The `--no-llm_supports_functions` flag is required for models without native OpenAI function
+  calling (e.g. `llama3.2`); otherwise OI defaults to function mode and just prints the model's raw
+  JSON tool call instead of executing it. For scripted/reliable runs, drive it via the Python API and
+  set `interpreter.llm.supports_functions = False` (see the flag `--no-llm_supports_functions` /
+  attribute `interpreter.llm.supports_functions`). Small (~3B) models can ramble under OI's default
+  system prompt; a concise task prompt works best.
 - Gotcha: the chat run loop re-queries the LLM after every code execution and only stops when the
   assistant returns a turn with **no** code block. A stub/mock LLM that always returns code will loop
   forever — make a mock return a plain-text final answer once it sees execution output.
